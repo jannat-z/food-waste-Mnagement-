@@ -311,3 +311,64 @@ void showReport() {
     file.close();
     cout << "(Report also saved in report.txt)" << endl;
 }
+// ---------------- Saving and loading (text files) ---------------
+// Every value is written on its own line, so loading is just reading line by line.
+void saveData() {
+    ofstream f("data.txt");
+    f << donationCount << endl;
+    for (int i = 0; i < donationCount; i++) {
+        f << donations[i].id << endl << donations[i].donor << endl
+          << donations[i].food << endl << donations[i].category << endl
+          << donations[i].quantity << endl << donations[i].remaining << endl
+          << donations[i].expiryHours << endl;
+    }
+ f << recipientCount << endl;
+    for (int i = 0; i < recipientCount; i++) {
+        f << recipients[i].id << endl << recipients[i].organization << endl
+          << recipients[i].category << endl << recipients[i].required << endl
+          << recipients[i].received << endl << recipients[i].urgency << endl;
+    }
+    f << matchCount << endl;
+    for (int i = 0; i < matchCount; i++) {
+        f << matches[i].donationId << endl << matches[i].recipientId << endl
+          << matches[i].quantity << endl;
+    }
+    f.close();
+}
+int readInt(ifstream& f) {      // read one line and turn it into a number
+    string line;
+    getline(f, line);
+    return atoi(line.c_str());
+}
+void loadData() {
+    ifstream f("data.txt");
+    if (!f) return;             // first run: no file yet
+    donationCount = readInt(f);
+    for (int i = 0; i < donationCount; i++) {
+        donations[i].id = readInt(f);
+        getline(f, donations[i].donor);
+        getline(f, donations[i].food);
+        getline(f, donations[i].category);
+        donations[i].quantity = readInt(f);
+        donations[i].remaining = readInt(f);
+        donations[i].expiryHours = readInt(f);
+    }
+    recipientCount = readInt(f);
+    for (int i = 0; i < recipientCount; i++) {
+        recipients[i].id = readInt(f);
+        getline(f, recipients[i].organization);
+        getline(f, recipients[i].category);
+        recipients[i].required = readInt(f);
+        recipients[i].received = readInt(f);
+        recipients[i].urgency = readInt(f);
+    }
+    matchCount = readInt(f);
+    for (int i = 0; i < matchCount; i++) {
+        matches[i].donationId = readInt(f);
+        matches[i].recipientId = readInt(f);
+        matches[i].quantity = readInt(f);
+    }
+    f.close();
+    cout << "Loaded " << donationCount << " donation(s) and "
+         << recipientCount << " recipient(s) from data.txt" << endl;
+}
