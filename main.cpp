@@ -153,3 +153,76 @@ void loadSampleData() {
  addRecipient("Shelter Home", "Bakery", 15, 1);
  cout << "Sample data loaded." << endl;
 }
+// ---------------- Showing records ---------------
+void showDonation(Donation d) {
+    cout << d.id << ") " << d.food << " [" << d.category << "] by " << d.donor
+         << " | " << d.remaining << "/" << d.quantity << " kg left"
+         << " | expires in " << d.expiryHours << "h"
+         << " | " << donationStatus(d) << endl;
+}
+void showDonations() {
+    cout << "\n--- Donations ---" << endl;
+    if (donationCount == 0) cout << "(none)" << endl;
+      for (int i = 0; i < donationCount; i++)
+        showDonation(donations[i]);
+}
+void showRecipients() {
+    cout << "\n--- Recipients ---" << endl;
+    if (recipientCount == 0) cout << "(none)" << endl;
+    for (int i = 0; i < recipientCount; i++) {
+        Recipient r = recipients[i];
+        cout << r.id << ") " << r.organization << " needs " << r.category
+             << " | got " << r.received << "/" << r.required << " kg"
+             << " | " << urgencyNames[r.urgency]
+             << " | " << recipientStatus(r) << endl;
+    }
+}
+// Find the position of a donation / recipient in its array using its id
+// (needed because sorting changes the order of the donations)
+int findDonation(int id) {
+    for (int i = 0; i < donationCount; i++)
+        if (donations[i].id == id) return i;
+    return -1;
+}
+int findRecipient(int id) {
+    for (int i = 0; i < recipientCount; i++)
+        if (recipients[i].id == id) return i;
+    return -1;
+}
+void showMatches() {
+    cout << "\n--- Successful Donations ---" << endl;
+    if (matchCount == 0) cout << "(none)" << endl;
+    for (int i = 0; i < matchCount; i++) {
+        Match m = matches[i];
+        cout << m.quantity << " kg of " << donations[findDonation(m.donationId)].food
+             << " -> " << recipients[findRecipient(m.recipientId)].organization << endl;
+    }
+}
+// ---------------- Sorting (bubble sort) ---------------
+// Soonest-expiring food goes first
+void sortByExpiry() {
+    for (int i = 0; i < donationCount - 1; i++) {
+        for (int j = 0; j < donationCount - 1 - i; j++) {
+            if (donations[j].expiryHours > donations[j + 1].expiryHours) {
+                Donation temp = donations[j];
+                donations[j] = donations[j + 1];
+                donations[j + 1] = temp;
+            }
+        }
+    }
+}
+// ---------------- Search ---------------
+void searchDonations() {
+    string word = toLower(readText("Search word (food, donor or category): "));
+    int found = 0;
+    for (int i = 0; i < donationCount; i++) {
+        Donation d = donations[i];
+        if (toLower(d.food).find(word) != string::npos ||
+            toLower(d.donor).find(word) != string::npos ||
+            toLower(d.category).find(word) != string::npos) {
+            showDonation(d);
+            found++;
+        }
+    }
+    if (found == 0) cout << "Nothing found." << endl;
+}
