@@ -41,3 +41,115 @@ Match matches[MAX * 10]; int matchCount = 0;
 string categories[8] = {"Vegetables", "Fruits", "Dairy", "Bakery",
  "Proteins", "Cooked Meals", "Packaged", "Beverages"};
 string urgencyNames[5] = {"", "LOW", "MEDIUM", "HIGH", "CRITICAL"};
+// ---------------- Small helper functions ----------------
+// Ask for a whole number between low and high (keeps asking until valid)
+int readNumber(string message, int low, int high) {
+ int n;
+ cout << message;
+ cin >> n;
+ while (cin.fail() || n < low || n > high) {
+ cin.clear(); // clear the error
+ cin.ignore(1000, '\n'); // throw away the bad input
+ cout << "Please enter a number from " << low << " to " << high << ": ";
+ cin >> n;
+ }
+ cin.ignore(1000, '\n');
+ return n;
+}
+// Ask for text (can contain spaces); must not be empty
+string readText(string message) {
+ string s;
+ cout << message;
+ getline(cin, s);
+ while (s == "") {
+ cout << "Cannot be empty. Try again: ";
+ getline(cin, s);
+ }
+ return s;
+}
+// Show the category list and let the user pick one
+string chooseCategory() {
+ for (int i = 0; i < 8; i++)
+ cout << " " << i + 1 << ". " << categories[i] << endl;
+ int choice = readNumber("Choose category (1-8): ", 1, 8);
+ return categories[choice - 1];
+}
+// Turn a text into lower case (used for searching)
+string toLower(string s) {
+ for (int i = 0; i < (int)s.size(); i++)
+ s[i] = tolower(s[i]);
+ return s;
+}
+// Work out the status of a donation
+string donationStatus(Donation d) {
+ if (d.remaining == 0) return "DONATED";
+ if (d.expiryHours <= 0) return "EXPIRED";
+ if (d.remaining < d.quantity) return "PARTIAL";
+ return "AVAILABLE";
+}
+string recipientStatus(Recipient r) {
+ if (r.received >= r.required) return "FULFILLED";
+ return "ACTIVE";
+}
+// ---------------- Adding records ----------------
+void addDonation(string donor, string food, string category, int qty, int hours) {
+ if (donationCount >= MAX) {
+ cout << "Donation list is full!" << endl;
+ return;
+ }
+ Donation d;
+ d.id = donationCount + 1;
+ d.donor = donor;
+ d.food = food;
+ d.category = category;
+ d.quantity = qty;
+ d.remaining = qty;
+ d.expiryHours = hours;
+ donations[donationCount] = d;
+ donationCount++;
+}
+void addRecipient(string org, string category, int required, int urgency) {
+ if (recipientCount >= MAX) {
+ cout << "Recipient list is full!" << endl;
+ return;
+ }
+ Recipient r;
+ r.id = recipientCount + 1;
+ r.organization = org;
+ r.category = category;
+ r.required = required;
+ r.received = 0;
+ r.urgency = urgency;
+ recipients[recipientCount] = r;
+ recipientCount++;
+}
+void addDonationFromUser() {
+ cout << "\n--- Add Donation ---" << endl;
+ string donor = readText("Donor name: ");
+ string food = readText("Food name: ");
+ string category = chooseCategory();
+ int qty = readNumber("Quantity (kg): ", 1, 100000);
+ int hours = readNumber("Expires in (hours): ", 1, 10000);
+ addDonation(donor, food, category, qty, hours);
+ cout << "Donation added." << endl;
+}
+void addRecipientFromUser() {
+ cout << "\n--- Register Recipient ---" << endl;
+ string org = readText("Organization name: ");
+ string category = chooseCategory();
+ int required = readNumber("Required quantity (kg): ", 1, 100000);
+ int urgency = readNumber("Urgency (1=Low 2=Medium 3=High 4=Critical): ", 1, 4);
+ addRecipient(org, category, required, urgency);
+ cout << "Recipient registered." << endl;
+}
+void loadSampleData() {
+ addDonation("Fresh Mart", "Fresh Tomatoes", "Vegetables", 50, 24);
+ addDonation("Golden Bakery", "Fresh Bread", "Bakery", 20, 6);
+ addDonation("Hotel Serena", "Rice and Curry", "Cooked Meals", 60, 3);
+ addDonation("Dairy Farm", "Milk", "Dairy", 30, 12);
+ addRecipient("City Food Bank", "Vegetables", 40, 3);
+ addRecipient("Soup Kitchen", "Cooked Meals", 45, 4);
+ addRecipient("Community Pantry", "Dairy", 80, 2);
+ addRecipient("Shelter Home", "Bakery", 15, 1);
+ cout << "Sample data loaded." << endl;
+}
