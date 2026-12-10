@@ -226,3 +226,88 @@ void searchDonations() {
     }
     if (found == 0) cout << "Nothing found." << endl;
 }
+// ---------------- Matching ----------------
+void matchDonations() {
+    // For every recipient (most urgent first) we repeatedly pick the
+    // available food with the smallest expiry time.
+    int newMatches = 0;
+    for (int urgency = 4; urgency >= 1; urgency--) {          // most urgent first
+        for (int r = 0; r < recipientCount; r++) {
+            if (recipients[r].urgency != urgency) continue;
+            while (recipients[r].received < recipients[r].required) {
+                // find the soonest-expiring food of the same category
+                int best = -1;
+                for (int d = 0; d < donationCount; d++) {
+                    if (donations[d].category == recipients[r].category &&
+                        donations[d].remaining > 0 &&
+                        donations[d].expiryHours > 0) {
+                        if (best == -1 || donations[d].expiryHours < donations[best].expiryHours)
+                            best = d;
+                    }
+                }
+                if (best == -1) break;                         // no suitable food left
+                // give as much as possible
+                int need = recipients[r].required - recipients[r].received;
+                int give = donations[best].remaining;
+                if (need < give) give = need;
+                donations[best].remaining -= give;
+                recipients[r].received += give;
+                matches[matchCount].donationId = donations[best].id;
+                matches[matchCount].recipientId = recipients[r].id;
+                matches[matchCount].quantity = give;
+                matchCount++;
+                newMatches++;
+                cout << "  -> " << give << " kg of " << donations[best].food
+                     << " to " << recipients[r].organization << endl;
+            }
+        }
+    }
+    if (newMatches == 0) cout << "No new matches found." << endl;
+}
+
+// ---------------- Time passing ----------------
+void passTime() {
+    int hours = readNumber("How many hours pass? ", 1, 1000);
+    int expired = 0;
+    for (int i = 0; i < donationCount; i++) {
+        if (donations[i].remaining > 0 && donations[i].expiryHours > 0) {
+            donations[i].expiryHours -= hours;
+            if (donations[i].expiryHours <= 0) {
+                donations[i].expiryHours = 0;
+                expired++;
+            }
+        }
+    }
+    cout << expired << " item(s) expired." << endl;
+}
+
+// ---------------- Report ----------------
+void showReport() {
+    int registered = 0, donated = 0, available = 0, wasted = 0, fulfilled = 0;
+    for (int i = 0; i < donationCount; i++) {
+        registered += donations[i].quantity;
+        donated += donations[i].quantity - donations[i].remaining;
+        if (donations[i].expiryHours > 0) available += donations[i].remaining;
+        else wasted += donations[i].remaining;
+    }
+    for (int i = 0; i < recipientCount; i++)
+        if (recipients[i].received >= recipients[i].required) fulfilled++;
+
+    // print on screen and save in report.txt at the same time
+    ofstream file("report.txt");
+    for (int k = 0; k < 2; k++) {
+        ostream& out = (k == 0) ? cout : file;
+        out << "\n========== DONATION REPORT ==========" << endl;
+        out << "Donations registered  : " << donationCount << endl;
+        out << "Total food registered : " << registered << " kg" << endl;
+        out << "Successful donations  : " << matchCount << endl;
+        out << "Total food donated    : " << donated << " kg" << endl;
+        out << "Still available       : " << available << " kg" << endl;
+        out << "Wasted (expired)      : " << wasted << " kg" << endl;
+        out << "Recipients registered : " << recipientCount << endl;
+        out << "Recipients fulfilled  : " << fulfilled << endl;
+        out << "=====================================" << endl;
+    }
+    file.close();
+    cout << "(Report also saved in report.txt)" << endl;
+}
