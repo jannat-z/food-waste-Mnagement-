@@ -1,0 +1,8 @@
+# Compiled programs
+donation_system
+donation_system.exe
+*.o
+*.exe
+# Files created by the program
+data.txt
+report.txt
