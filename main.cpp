@@ -372,3 +372,41 @@ void loadData() {
     cout << "Loaded " << donationCount << " donation(s) and "
          << recipientCount << " recipient(s) from data.txt" << endl;
 }
+// ---------------- Main program ----------------
+int main() {
+ cout << "=== Food Waste Reduction and Donation Management System ===" << endl;
+ loadData();
+ int choice = -1;
+ while (choice != 0) {
+ cout << "\n----------- MENU -----------" << endl;
+ cout << " 1. Add donation" << endl;
+ cout << " 2. Register recipient" << endl;
+ cout << " 3. Show donations" << endl;
+ cout << " 4. Show recipients" << endl;
+ cout << " 5. Sort donations by expiry" << endl;
+ cout << " 6. Match donations" << endl;
+ cout << " 7. Show successful donations" << endl;
+ cout << " 8. Pass time (food expires)" << endl;
+ cout << " 9. Search donations" << endl;
+ cout << "10. Generate report" << endl;
+ cout << "11. Load sample data" << endl;
+ cout << " 0. Save and exit" << endl;
+ choice = readNumber("Your choice: ", 0, 11);
+ switch (choice) {
+ case 1: addDonationFromUser(); break;
+ case 2: addRecipientFromUser(); break;
+ case 3: showDonations(); break;
+ case 4: showRecipients(); break;
+ case 5: sortByExpiry(); showDonations(); break;
+ case 6: cout << "\n--- Matching ---" << endl; matchDonations(); break;
+ case 7: showMatches(); break;
+ case 8: passTime(); break;
+ case 9: searchDonations(); break;
+ case 10: showReport(); break;
+ case 11: loadSampleData(); break;
+ }
+ }
+ saveData();
+ cout << "Data saved. Goodbye!" << endl;
+ return 0;
+}
